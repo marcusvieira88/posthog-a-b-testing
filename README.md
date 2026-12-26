@@ -88,6 +88,18 @@ The app calls the API on port 3000 of the machine running the Expo dev server. T
 
 **Seeing the other variants:** in development the welcome screen shows the PostHog distinct id and a **Reset identity** button. A new anonymous id is bucketed again, so after a few resets you'll see all 3 variants. The signup screen shows the current variant in dev builds. You can also force a variant for a specific distinct id under the flag's release conditions in PostHog.
 
+## Simulating traffic
+
+With the backend running, this sends N simulated visitors through the real flow (PostHog picks the variant, the API validates the registration) and prints the split per variant:
+
+```bash
+cd backend
+node --env-file=.env scripts/simulate-signups.mjs 100      # 100 visitors, all complete
+node --env-file=.env scripts/simulate-signups.mjs 100 0.7  # 70% complete, the rest abandon at a random step
+```
+
+The completion rate is the same for every variant, so the script never fakes a winner. Simulated people have distinct ids starting with `sim-` and the person property `is_simulated = true`. Exclude them from real results, or reset the experiment before the real launch.
+
 ## API
 
 | Method | Path | Description |
